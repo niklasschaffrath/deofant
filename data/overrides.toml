@@ -1,0 +1,45 @@
+# Manual corrections, keyed by English Wikipedia title.
+# Every person listed here is imported even below the popularity threshold.
+# Optional fields:
+#   birth, death  year (negative = BC); marked as estimate
+#   boost         factor on the importance score (0 hides the person)
+#   category      ruler | religion | philosophy | arts | science
+#   legendary     true/false
+
+["Kushim (Uruk period)"]
+birth = -3400
+death = -3340
+boost = 3
+category = "ruler"
+
+["Iry-Hor"]
+boost = 2
+
+["Narmer"]
+boost = 1.5
+
+["Imhotep"]
+birth = -2690
+death = -2610
+boost = 2
+category = "science"
+
+["Enheduanna"]
+boost = 1.5
+category = "arts"
+
+# A deity rather than a person
+["Krishna"]
+boost = 0
+
+["Mahatma Gandhi"]
+category = "ruler"
+
+["Hesiod"]
+birth = -740
+death = -670
+
+["Kalidasa"]
+birth = 370
+death = 440
+category = "arts"

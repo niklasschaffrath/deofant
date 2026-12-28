@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deofant</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>deofant</h1>
+  <p id="range" aria-live="polite"></p>
+  <div id="filters" role="group"></div>
+  <div id="controls">
+    <button id="out" type="button">−</button>
+    <button id="in" type="button">+</button>
+    <button id="reset" type="button"></button>
+    <button id="lang" type="button"></button>
+  </div>
+</header>
+<main id="stage" tabindex="0">
+  <svg id="chart" role="group"></svg>
+  <p id="message" hidden></p>
+</main>
+<aside id="card" hidden></aside>
+<footer id="foot"></footer>
+</body>
+</html>
