@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from deofant import app as app_module
 from deofant import build
-from deofant.build import categorize, write
+from deofant.build import categorize, country_factor, make_person, write
 from deofant.selection import select
 
 
@@ -41,6 +41,28 @@ def test_categorize():
     vital = {"level": 4, "category": "arts", "music": True}
     assert categorize({"P106": item("a", "b")}, labels, vital) == ("arts", True)
     assert categorize({"P106": item("a", "b")}, labels, vital | {"music": False}) == ("arts", False)
+
+
+def test_country_factor_spares_emigrants():
+    places = {"ulm": ["Q183"], "boston": ["Q30"]}
+    person = lambda place, *countries: {"P19": [{"v": place}], "P27": [{"v": c} for c in countries]}
+    factor = lambda p: country_factor(p, places, {"Q30": 0.5})
+    assert factor(person("boston", "Q30")) == 0.5
+    assert factor(person("ulm", "Q183", "Q30")) == 1
+    assert factor(person("boston", "Q142")) == 1
+    assert factor({"P27": [{"v": "Q30"}]}) == 0.5
+
+
+def test_overrides_for_boost_image_and_note():
+    year = lambda y: [{"rank": "normal", "v": [f"+{y}-00-00T00:00:00Z", 9]}]
+    raw = {"label": {"en": "X"}, "desc": {}, "links": {}, "P31": [{"v": "h"}], "P106": [{"v": "k"}],
+           "P569": year(1000), "P570": year(1060), "P18": [{"rank": "normal", "v": "x.jpg"}]}
+    make = lambda o, factor=1: make_person("Q1", raw, 100, {"h": "human", "k": "king"}, {}, o, None, 2026, factor)
+    plain = make({})
+    assert plain["image"] == "x.jpg" and plain["note_en"] is None
+    assert make({"image": False, "note_en": "n"})["image"] is None
+    assert make({}, 0.5)["score"] < plain["score"]
+    assert make({"boost": 1}, 0.5)["score"] == plain["score"]
 
 
 @pytest.fixture

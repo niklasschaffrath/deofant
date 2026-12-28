@@ -192,7 +192,10 @@ function open(p) {
     if (p.image && !brokenImages.has(p.qid))
         card.append(html("img", { src: `api/image/${p.qid}`, alt: nameOf(p) }));
     card.append(html("p", {}, lang === "de" ? p.desc_de : p.desc_en));
-    if (p.legendary)
+    const note = lang === "de" ? p.note_de : p.note_en;
+    if (note)
+        card.append(html("p", { className: "note" }, note));
+    else if (p.legendary)
         card.append(html("p", { className: "note" }, t().legendary));
     else if (p.birth_approx || p.death_approx)
         card.append(html("p", { className: "note" }, t().estimated));

@@ -90,8 +90,16 @@ def wikipedia_count(e):
     return sum(k.endswith("wiki") and k not in skip for k in e.get("sitelinks", {}))
 
 
-def overrides():
+def _config():
     return tomllib.loads((DATA / "overrides.toml").read_text())
+
+
+def overrides():
+    return {k: v for k, v in _config().items() if k != "country_boost"}
+
+
+def country_boosts():
+    return _config().get("country_boost", {})
 
 
 def vital_people(client):
@@ -135,7 +143,10 @@ def fetch(max_age_days=30):
     first = lambda prop: lambda e: [s["mainsnak"]["datavalue"]["value"]["id"] for s in e.get("claims", {}).get(prop, [])
                                     if "datavalue" in s["mainsnak"] and s["rank"] != "deprecated"]
     continents = c.entities(sorted(countries), "continent", "claims", first("P30"))
-    return c, people, counts, labels, continents, titles, vital
+    boosted = country_boosts()
+    birthplaces = {r["v"] for p in people.values() if any(r["v"] in boosted for r in p.get("P27", [])) for r in p.get("P19", [])}
+    place_country = c.entities(sorted(birthplaces), "country", "claims", first("P17"))
+    return c, people, counts, labels, continents, titles, vital, place_country
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ import sqlite3
 from collections import Counter
 
 from .dates import Year, axis, lifetime
-from .fetch import DATA, fetch, overrides
+from .fetch import DATA, country_boosts, fetch, overrides
 from .wikidata import COMMONS, chunks
 
 FIRST_YEAR = -3500  # nobody known by name is older
@@ -79,7 +79,17 @@ CONTINENT_IDS = {"Q46": "Europe", "Q48": "Asia", "Q15": "Africa", "Q49": "North 
                  "Q828": "Americas", "Q55643": "Oceania", "Q538": "Insular Oceania", "Q3960": "Australian continent"}
 
 
-def make_person(qid, p, count, labels, continents, override, vital, today):
+def country_factor(p, place_country, boosts):
+    """Boost of the country someone is a citizen of and was born in; emigrants are not affected."""
+    citizen = values(p, "P27")
+    born = {c for place in values(p, "P19") for c in place_country.get(place) or []}
+    for country, factor in boosts.items():
+        if country in citizen and (country in born or not born and set(citizen) == {country}):
+            return factor
+    return 1
+
+
+def make_person(qid, p, count, labels, continents, override, vital, today, factor=1):
     kinds = [labels.get(k) or "" for k in values(p, "P31")]
     if not override and not any(HUMAN.search(k) for k in kinds):
         return None
@@ -113,8 +123,9 @@ def make_person(qid, p, count, labels, continents, override, vital, today):
         "birth": birth.value, "birth_lo": birth.lo, "birth_hi": birth.hi, "birth_approx": birth.approx or bool(legendary),
         "death": death.value, "death_lo": death.lo, "death_hi": death.hi, "death_approx": death.approx or bool(legendary),
         "legendary": bool(legendary), "category": cat, "region": region(p, labels, continents),
-        "sitelinks": count, "score": math.log(max(count, 1) * override.get("boost", 1) * (VITAL_BOOST if vital and vital["level"] == 4 else 1)),
-        "image": pics[0]["v"] if pics else None,
+        "sitelinks": count, "score": math.log(max(count, 1) * override.get("boost", factor) * (VITAL_BOOST if vital and vital["level"] == 4 else 1)),
+        "image": pics[0]["v"] if pics and override.get("image", True) else None,
+        "note_de": override.get("note_de"), "note_en": override.get("note_en"),
     }
 
 
@@ -168,11 +179,13 @@ def write(people, images):
 
 
 def main():
-    client, raw, counts, labels, continents, titles, vital = fetch()
+    client, raw, counts, labels, continents, titles, vital, place_country = fetch()
+    boosts = country_boosts()
     by_id = {titles[t]: o for t, o in overrides().items() if t in titles}
     today = datetime.date.today().year
     people = [x for q, p in raw.items()
-              if (x := make_person(q, p, counts.get(q) or 0, labels, continents, by_id.get(q, {}), vital.get(q), today))]
+              if (x := make_person(q, p, counts.get(q) or 0, labels, continents, by_id.get(q, {}), vital.get(q), today,
+                               country_factor(p, place_country, boosts)))]
     images = image_info(client, sorted({p["image"] for p in people if p["image"]}))
     write(people, images)
     print(f"{len(people)} people, {sum(bool(images.get(p['image'])) for p in people)} with image")

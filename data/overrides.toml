@@ -5,6 +5,13 @@
 #   boost         factor on the importance score (0 hides the person)
 #   category      ruler | religion | philosophy | arts | science
 #   legendary     true/false
+#   image         false removes the picture
+#   note_de, note_en  remark shown on the person's card
+
+# Factor for citizens of a country (Wikidata id) who were also born there.
+# A person's own boost replaces it.
+[country_boost]
+Q30 = 0.5  # United States: overrepresented due to language and internet
 
 ["Kushim (Uruk period)"]
 birth = -3400
@@ -43,3 +50,15 @@ death = -670
 birth = 370
 death = 440
 category = "arts"
+
+["Adolf Hitler"]
+boost = 0.3
+
+["Romulus"]
+boost = 0.1
+legendary = true
+note_en = "Legendary, more a story than someone who has really existed"
+note_de = "Legendär, eher eine Erzählung als jemand, der wirklich gelebt hat"
+
+["Muhammad"]
+image = false

@@ -5,7 +5,7 @@ interface Person {
   wiki_de: string | null; wiki_en: string | null;
   birth: number; birth_lo: number; birth_hi: number; birth_approx: number;
   death: number; death_lo: number; death_hi: number; death_approx: number;
-  legendary: number; category: Category; image: boolean;
+  legendary: number; note_de: string | null; note_en: string | null; category: Category; image: boolean;
   image_page: string | null; image_author: string | null; image_license: string | null; image_license_url: string | null;
 }
 interface Meta { start: number; end: number; count: number; built: string }
@@ -202,7 +202,9 @@ function open(p: Person) {
   card.append(html("h2", {}, nameOf(p)), html("p", {}, `${dates(p)} · ${t()[p.category]}`));
   if (p.image && !brokenImages.has(p.qid)) card.append(html("img", { src: `api/image/${p.qid}`, alt: nameOf(p) }));
   card.append(html("p", {}, lang === "de" ? p.desc_de : p.desc_en));
-  if (p.legendary) card.append(html("p", { className: "note" }, t().legendary));
+  const note = lang === "de" ? p.note_de : p.note_en;
+  if (note) card.append(html("p", { className: "note" }, note));
+  else if (p.legendary) card.append(html("p", { className: "note" }, t().legendary));
   else if (p.birth_approx || p.death_approx) card.append(html("p", { className: "note" }, t().estimated));
 
   const links = html("p");
